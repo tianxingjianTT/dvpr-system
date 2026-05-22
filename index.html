@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>项目DVP审核策略培训系统</title>
+<style>
+:root {
+  --blue:        #2563eb;
+  --blue-dark:   #1e40af;
+  --blue-light:  #eff6ff;
+  --blue-mid:    #bfdbfe;
+  --green:       #059669;
+  --green-light: #ecfdf5;
+  --amber:       #d97706;
+  --amber-light: #fffbeb;
+  --slate:       #64748b;
+  --border:      #e2e8f0;
+  --bg:          #f1f5f9;
+  --white:       #ffffff;
+  --text:        #0f172a;
+  --text2:       #475569;
+  --r:           12px;
+  --shadow-sm:   0 1px 2px rgba(0,0,0,0.06);
+  --shadow:      0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+  --shadow-md:   0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.05);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ════════════════════════════
+   HEADER
+════════════════════════════ */
+.header {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #3b82f6 100%);
+  padding: 0 40px;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  min-height: 72px;
+}
+.header-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px 0;
+  flex: 1;
+}
+.header-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.3px;
+  margin-bottom: 4px;
+}
+.header-subtitle {
+  font-size: 17px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.75);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 0 16px 32px;
+  border-left: 1px solid rgba(255,255,255,0.12);
+  margin-left: 32px;
+}
+.header-stat {
+  text-align: center;
+}
+.header-stat-num {
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+}
+.header-stat-label {
+  font-size: 11px;
+  color: rgba(255,255,255,0.55);
+  margin-top: 3px;
+}
+.header-divider {
+  width: 1px;
+  height: 32px;
+  background: rgba(255,255,255,0.15);
+}
+
+/* ════════════════════════════
+   PROGRESS STRIP
+════════════════════════════ */
+.progress-strip {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.progress-steps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+.step-dot {
+  width: 28px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  transition: background 0.3s;
+  flex-shrink: 0;
+}
+.step-dot.done   { background: var(--blue); }
+.step-dot.active { background: #93c5fd; }
+.progress-text {
+  font-size: 12px;
+  color: var(--slate);
+  white-space: nowrap;
+  min-width: 150px;
+  text-align: right;
+}
+
+/* ════════════════════════════
+   MAIN LAYOUT
+════════════════════════════ */
+.main {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 24px 40px 48px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* ── LEFT: Factors ── */
+.factors-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.panel-label {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--text);
+  margin-bottom: 8px;
+  padding-left: 4px;
+}
+
+.factor-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  border-radius: var(--r);
+  padding: 14px 18px;
+  transition: all 0.2s;
+  box-shadow: var(--shadow-sm);
+}
+.factor-card.active {
+  border-left-color: var(--blue);
+  box-shadow: var(--shadow);
+}
+.factor-card.completed {
+  border-left-color: var(--green);
+  background: #f8fffe;
+}
+.factor-card.locked {
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+.factor-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.factor-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--blue-light);
+  color: var(--blue);
+}
+.factor-card.completed .factor-num {
+  background: var(--green);
+  color: #fff;
+}
+.factor-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.2;
+}
+.factor-subtitle {
+  font-size: 11px;
+  color: var(--slate);
+  margin-top: 1px;
+}
+.check-icon {
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.factor-card.completed .check-icon { display: flex; }
+
+.options-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.option-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text2);
+  font-family: inherit;
+  transition: all 0.15s;
+  flex: 1;
+  min-width: 80px;
+  white-space: nowrap;
+}
+.option-btn:hover:not(.selected) {
+  border-color: var(--blue-mid);
+  background: var(--blue-light);
+  color: var(--blue);
+}
+.option-btn.selected {
+  border-color: var(--blue);
+  background: var(--blue-light);
+  color: var(--blue);
+  font-weight: 600;
+}
+.factor-card.completed .option-btn:not(.selected) {
+  background: #f0fdf9;
+  border-color: #d1fae5;
+  color: var(--slate);
+}
+.option-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.option-dot::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  display: none;
+}
+.option-btn.selected .option-dot::after { display: block; }
+
+/* ── RIGHT: Result ── */
+.result-panel {
+  width: 420px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Result outer shell */
+.result-shell {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.result-shell-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.result-shell-header span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+.result-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: background 0.3s;
+}
+.result-dot.active-p { background: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+.result-dot.active-q { background: var(--green); box-shadow: 0 0 0 3px rgba(5,150,105,0.15); }
+.result-dot.active-r { background: var(--amber); box-shadow: 0 0 0 3px rgba(217,119,6,0.15); }
+.result-dot.active-s { background: var(--slate); box-shadow: 0 0 0 3px rgba(100,116,139,0.15); }
+
+.result-body {
+  padding: 28px 24px;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Placeholder */
+.placeholder-wrap {
+  text-align: center;
+}
+.placeholder-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px dashed #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  font-size: 26px;
+  color: #cbd5e1;
+}
+.placeholder-wrap p {
+  font-size: 13px;
+  color: #94a3b8;
+  line-height: 1.7;
+}
+
+/* Result content blocks */
+.result-content {
+  display: none;
+  width: 100%;
+  text-align: center;
+  animation: pop 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+.result-content.show { display: block; }
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.result-icon {
+  font-size: 48px;
+  line-height: 1;
+  margin-bottom: 14px;
+}
+.result-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-bottom: 10px;
+}
+.tag-p { background: #dbeafe; color: #1d4ed8; }
+.tag-q { background: #d1fae5; color: #065f46; }
+.tag-r { background: #fef3c7; color: #92400e; }
+.tag-s { background: #f1f5f9; color: var(--slate); }
+
+.result-main-title {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 10px;
+  line-height: 1.2;
+}
+.rc-p .result-main-title { color: #1d4ed8; }
+.rc-q .result-main-title { color: #065f46; }
+.rc-r .result-main-title { color: #92400e; }
+.rc-s .result-main-title { color: var(--slate); }
+
+.result-desc {
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--text2);
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+/* 无匹配 */
+.no-match-content {
+  display: none;
+  width: 100%;
+  text-align: center;
+  animation: pop 0.3s ease;
+}
+.no-match-content.show { display: block; }
+
+/* Footer of result shell */
+.result-shell-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  display: none;
+}
+.result-shell-footer.show { display: block; }
+
+/* 判断路径 */
+.path-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--slate);
+  margin-bottom: 8px;
+}
+.path-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.path-item {
+  font-size: 11px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 7px;
+  color: var(--text2);
+}
+.path-arrow { color: #cbd5e1; font-size: 10px; }
+
+/* 重置按钮 */
+.reset-btn {
+  display: none;
+  width: 100%;
+  padding: 12px;
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+  box-shadow: var(--shadow-sm);
+  letter-spacing: 0.2px;
+}
+.reset-btn.show { display: block; }
+.reset-btn:hover { background: var(--bg); border-color: var(--slate); color: var(--text); }
+
+/* ════════════════════════════
+   RESPONSIVE
+════════════════════════════ */
+@media (max-width: 960px) {
+  .main { flex-direction: column; padding: 16px 20px 40px; }
+  .result-panel { width: 100%; position: static; }
+  .header { padding: 0 20px; }
+  .progress-strip { padding: 0 20px; }
+  .header-right { display: none; }
+}
+@media (max-width: 520px) {
+  .options-grid { flex-direction: column; }
+  .option-btn { min-width: unset; }
+  .header-title { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<div class="header">
+  <div class="header-left">
+    <div class="header-title">项目DVP审核策略培训系统</div>
+    <div class="header-subtitle">DVPR 审核策略</div>
+  </div>
+  <div class="header-right">
+    <div class="header-stat">
+      <div class="header-stat-num">6</div>
+      <div class="header-stat-label">影响因子</div>
+    </div>
+    <div class="header-divider"></div>
+    <div class="header-stat">
+      <div class="header-stat-num">4</div>
+      <div class="header-stat-label">审核结论</div>
+    </div>
+    <div class="header-divider"></div>
+    <div class="header-stat">
+      <div class="header-stat-num" id="headerProgress">0%</div>
+      <div class="header-stat-label">完成进度</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PROGRESS STRIP ── -->
+<div class="progress-strip">
+  <div class="progress-steps">
+    <div class="step-dot active" id="sd-1"></div>
+    <div class="step-dot" id="sd-2"></div>
+    <div class="step-dot" id="sd-3"></div>
+    <div class="step-dot" id="sd-4"></div>
+    <div class="step-dot" id="sd-5"></div>
+    <div class="step-dot" id="sd-6"></div>
+  </div>
+  <div class="progress-text" id="progressText">请选择第 1 项影响因子</div>
+</div>
+
+<!-- ── MAIN ── -->
+<div class="main">
+
+  <!-- 左栏 -->
+  <div class="factors-panel">
+    <div class="panel-label">影响因子输入</div>
+
+    <div class="factor-card active" id="card-1">
+      <div class="factor-header">
+        <div class="factor-num">1</div>
+        <div><div class="factor-title">零件类型</div><div class="factor-subtitle">该零件属于哪种类型？</div></div>
+        <div class="check-icon">✓</div>
+      </div>
+      <div class="options-grid">
+        <button class="option-btn" onclick="select(1,0,'新开件')" id="f1-0"><span class="option-dot"></span>新开件</button>
+        <button class="option-btn" onclick="select(1,1,'量产件')" id="f1-1"><span class="option-dot"></span>量产件</button>
+        <button class="option-btn" onclick="select(1,2,'沿用件')" id="f1-2"><span class="option-dot"></span>沿用件</button>
+      </div>
+    </div>
+
+    <div class="factor-card locked" id="card-2">
+      <div class="factor-header">
+        <div class="factor-num">2</div>
+        <div><div class="factor-title">零件属性</div><div class="factor-subtitle">该零件属于哪种属性？</div></div>
+        <div class="check-icon">✓</div>
+      </div>
+      <div class="options-grid">
+        <button class="option-btn" onclick="select(2,0,'关重件')" id="f2-0"><span class="option-dot"></span>关重件</button>
+        <button class="option-btn" onclick="select(2,1,'非关重件')" id="f2-1"><span class="option-dot"></span>非关重件</button>
+        <button class="option-btn" onclick="select(2,2,'黑匣子件')" id="f2-2"><span class="option-dot"></span>黑匣子件</button>
+      </div>
+    </div>
+
+    <div class="factor-card locked" id="card-3">
+      <div class="factor-header">
+        <div class="factor-num">3</div>
+        <div><div class="factor-title">选材类型</div><div class="factor-subtitle">材料是新选还是沿用？</div></div>
+        <div class="check-icon">✓</div>
+      </div>
+      <div class="options-grid">
+        <button class="option-btn" onclick="select(3,0,'新选材')" id="f3-0"><span class="option-dot"></span>新选材</button>
+        <button class="option-btn" onclick="select(3,1,'沿用选材')" id="f3-1"><span class="option-dot"></span>沿用选材</button>
+      </div>
+    </div>
+
+    <div class="factor-card locked" id="card-4">
+      <div class="factor-header">
+        <div class="factor-num">4</div>
+        <div><div class="factor-title">重量要求</div><div class="factor-subtitle">零件重量是否达到 30g？</div></div>
+        <div class="check-icon">✓</div>
+      </div>
+      <div class="options-grid">
+        <button class="option-btn" onclick="select(4,0,'≥30g')" id="f4-0"><span class="option-dot"></span>≥ 30g</button>
+        <button class="option-btn" onclick="select(4,1,'＜30g')" id="f4-1"><span class="option-dot"></span>＜ 30g</button>
+      </div>
+    </div>
+
+    <div class="factor-card locked" id="card-5">
+      <div class="factor-header">
+        <div class="factor-num">5</div>
+        <div><div class="factor-title">企标要求</div><div class="factor-subtitle">是否有企业标准？</div></div>
+        <div class="check-icon">✓</div>
+      </div>
+      <div class="options-grid">
+        <button class="option-btn" onclick="select(5,0,'有企标')" id="f5-0"><span class="option-dot"></span>有企标</button>
+        <button class="option-btn" onclick="select(5,1,'无企标')" id="f5-1"><span class="option-dot"></span>无企标</button>
+      </div>
+    </div>
+
+    <div class="factor-card locked" id="card-6">
+      <div class="factor-header">
+        <div class="factor-num">6</div>
+        <div><div class="factor-title">牌号确认</div><div class="factor-subtitle">牌号是否在库内？</div></div>
+        <div class="check-icon">✓</div>
+      </div>
+      <div class="options-grid">
+        <button class="option-btn" onclick="select(6,0,'库内牌号')" id="f6-0"><span class="option-dot"></span>库内牌号</button>
+        <button class="option-btn" onclick="select(6,1,'库外牌号')" id="f6-1"><span class="option-dot"></span>库外牌号</button>
+      </div>
+    </div>
+
+  </div><!-- /factors-panel -->
+
+  <!-- 右栏 -->
+  <div class="result-panel">
+    <div class="panel-label">审核结论输出</div>
+
+    <div class="result-shell">
+      <!-- Shell Header -->
+      <div class="result-shell-header">
+        <div class="result-dot" id="resultDot"></div>
+        <span id="resultShellLabel">等待输入</span>
+      </div>
+
+      <!-- Shell Body -->
+      <div class="result-body">
+
+        <!-- 占位 -->
+        <div class="placeholder-wrap" id="resultPlaceholder">
+          <div class="placeholder-circle">📋</div>
+          <p>请在左侧依次选择<br>各影响因子条件<br>审核结论将自动显示于此</p>
+        </div>
+
+        <!-- P: 3批次 -->
+        <div class="result-content rc-p" id="result-P">
+          <div class="result-icon">📊</div>
+          <div class="result-tag tag-p">列 P · DV 试验结论</div>
+          <div class="result-main-title">提交 3 批次测试报告</div>
+          <div class="result-desc">需提交 <strong>3 个生产批次</strong>的材料测试报告，应在认可实验室进行测试，报告有效期 <strong>2 年</strong>，须满足现行企标要求。</div>
+        </div>
+
+        <!-- Q: 1批次 -->
+        <div class="result-content rc-q" id="result-Q">
+          <div class="result-icon">📄</div>
+          <div class="result-tag tag-q">列 Q · DV 试验结论</div>
+          <div class="result-main-title">提交 1 批次测试报告</div>
+          <div class="result-desc">需提交 <strong>1 个生产批次</strong>的材料测试报告，报告需在认可实验室出具，有效期 <strong>2 年</strong>，满足相关企标要求。</div>
+        </div>
+
+        <!-- R: 用材承诺书 -->
+        <div class="result-content rc-r" id="result-R">
+          <div class="result-icon">📝</div>
+          <div class="result-tag tag-r">列 R · DV 试验结论</div>
+          <div class="result-main-title">提交用材承诺书</div>
+          <div class="result-desc">DV 试验阶段提交<strong>用材承诺书</strong>，无需提交材料测试报告。承诺书须包含零件信息、用材信息及 COA 报告。</div>
+        </div>
+
+        <!-- S: 无需提交 -->
+        <div class="result-content rc-s" id="result-S">
+          <div class="result-icon">✅</div>
+          <div class="result-tag tag-s">列 S · DV 试验结论</div>
+          <div class="result-main-title">无需提交测试报告</div>
+          <div class="result-desc">根据当前条件组合，DV 试验阶段<strong>无需提交材料测试报告</strong>。</div>
+        </div>
+
+        <!-- 无匹配 -->
+        <div class="no-match-content" id="result-none">
+          <div class="result-icon">⚠️</div>
+          <div class="result-main-title" style="color:var(--slate);font-size:18px">暂无匹配规则</div>
+          <div class="result-desc">当前条件组合在规则表中未找到，请确认输入是否正确，或联系材料工程师人工审核。</div>
+        </div>
+
+      </div><!-- /result-body -->
+
+      <!-- Shell Footer: 判断路径 -->
+      <div class="result-shell-footer" id="summaryPath">
+        <div class="path-label">判断路径</div>
+        <div class="path-items" id="pathItems"></div>
+      </div>
+    </div><!-- /result-shell -->
+
+    <!-- 重置按钮 -->
+    <button class="reset-btn" id="resetBtn" onclick="resetAll()">↺ &nbsp;重新选择</button>
+
+  </div><!-- /result-panel -->
+
+</div><!-- /main -->
+
+<script>
+const selections = { 1:null,2:null,3:null,4:null,5:null,6:null };
+const selectionLabels = {};
+
+const RULES = [
+  [0,0,0,0,0,1,'P'],[0,0,0,0,0,0,'R'],[0,0,0,0,1,1,'Q'],
+  [0,0,0,1,0,1,'P'],[0,0,0,1,0,0,'R'],[0,0,0,1,1,1,'Q'],
+  [0,0,1,0,0,1,'Q'],[0,0,1,0,0,0,'R'],[0,0,1,0,1,1,'Q'],
+  [0,0,1,1,0,1,'Q'],[0,0,1,1,0,0,'R'],[0,0,1,1,1,1,'Q'],
+  [0,1,0,0,0,1,'P'],[0,1,0,0,0,0,'R'],[0,1,0,0,1,1,'Q'],
+  [0,1,0,1,-1,-1,'S'],
+  [0,1,1,0,0,1,'Q'],[0,1,1,0,0,0,'R'],[0,1,1,0,1,1,'Q'],
+  [0,1,1,1,-1,-1,'S'],
+  [0,2,-1,-1,-1,-1,'S'],
+  [1,0,0,0,0,1,'P'],[1,0,0,0,0,0,'R'],[1,0,0,0,1,1,'Q'],
+  [1,0,0,1,0,1,'P'],[1,0,0,1,0,0,'R'],[1,0,0,1,1,1,'Q'],
+  [1,0,1,0,0,1,'Q'],[1,0,1,0,0,0,'R'],[1,0,1,0,1,1,'Q'],
+  [1,0,1,1,0,1,'Q'],[1,0,1,1,0,0,'R'],[1,0,1,1,1,1,'Q'],
+  [1,1,0,0,0,1,'P'],[1,1,0,0,0,0,'R'],[1,1,0,0,1,1,'Q'],
+  [1,1,0,1,-1,-1,'S'],
+  [1,1,1,0,0,1,'Q'],[1,1,1,0,0,0,'R'],[1,1,1,0,1,1,'Q'],
+  [1,1,1,1,-1,-1,'S'],
+  [1,2,-1,-1,-1,-1,'S'],
+  [2,0,0,0,0,1,'P'],[2,0,0,0,0,0,'R'],[2,0,0,0,1,1,'Q'],
+  [2,0,0,1,0,1,'P'],[2,0,0,1,0,0,'R'],[2,0,0,1,1,1,'Q'],
+  [2,0,1,0,0,1,'R'],[2,0,1,0,0,0,'R'],[2,0,1,0,1,1,'R'],
+  [2,0,1,1,0,1,'R'],[2,0,1,1,0,0,'R'],[2,0,1,1,1,1,'R'],
+  [2,1,0,0,0,1,'P'],[2,1,0,0,0,0,'R'],[2,1,0,0,1,1,'Q'],
+  [2,1,0,1,-1,-1,'S'],
+  [2,1,1,0,0,1,'R'],[2,1,1,0,0,0,'R'],[2,1,1,0,1,1,'R'],
+  [2,1,1,1,-1,-1,'S'],
+  [2,2,-1,-1,-1,-1,'S'],
+];
+
+function match(vals) {
+  for (const r of RULES) {
+    let ok = true;
+    for (let i=0;i<6;i++) { if (r[i]!==-1 && r[i]!==vals[i]) { ok=false; break; } }
+    if (ok) return r[6];
+  }
+  return null;
+}
+
+function select(factor, value, label) {
+  selections[factor] = value;
+  selectionLabels[factor] = label;
+  document.querySelectorAll(`[id^="f${factor}-"]`).forEach(b=>b.classList.remove('selected'));
+  document.getElementById(`f${factor}-${value}`).classList.add('selected');
+  const card = document.getElementById(`card-${factor}`);
+  card.classList.remove('active');
+  card.classList.add('completed');
+  updateStepDots(factor);
+  checkEarlyConclusion(factor);
+}
+
+function updateStepDots(completedStep) {
+  for (let i=1;i<=6;i++) {
+    const d = document.getElementById(`sd-${i}`);
+    d.className = 'step-dot';
+    if (selections[i] !== null) d.classList.add('done');
+  }
+  // mark next as active
+  for (let i=1;i<=6;i++) {
+    if (selections[i] === null) { d = document.getElementById(`sd-${i}`); if(d) d.classList.add('active'); break; }
+  }
+  const done = Object.values(selections).filter(v=>v!==null).length;
+  document.getElementById('headerProgress').textContent = Math.round(done/6*100)+'%';
+}
+
+function checkEarlyConclusion(lastFactor) {
+  const f2=selections[2], f4=selections[4];
+  if (lastFactor===2 && f2===2) { lockFrom(3); showResult('S',[1,2]); return; }
+  if (lastFactor===4 && f2===1 && f4===1) { lockFrom(5); showResult('S',[1,2,3,4]); return; }
+  const next = getNext(lastFactor);
+  if (next) {
+    const nc = document.getElementById(`card-${next}`);
+    nc.classList.remove('locked'); nc.classList.add('active');
+    document.getElementById('progressText').textContent = `请选择第 ${next} 项影响因子`;
+  } else {
+    computeResult();
+  }
+}
+
+function getNext(cur) {
+  for (let i=cur+1;i<=6;i++) {
+    const c=document.getElementById(`card-${i}`);
+    if (c.classList.contains('locked') || selections[i]===null) return i;
+  }
+  return null;
+}
+
+function lockFrom(from) {
+  for (let i=from;i<=6;i++) {
+    const c=document.getElementById(`card-${i}`);
+    c.classList.add('locked'); c.classList.remove('active','completed');
+  }
+}
+
+function computeResult() {
+  showResult(match([selections[1],selections[2],selections[3],selections[4],selections[5],selections[6]]),[1,2,3,4,5,6]);
+}
+
+const dotClass = { P:'active-p', Q:'active-q', R:'active-r', S:'active-s' };
+const shellLabel = { P:'3批次测试报告', Q:'1批次测试报告', R:'用材承诺书', S:'无需提交', null:'无匹配规则' };
+
+function showResult(conclusion, usedFactors) {
+  // path
+  const pi = document.getElementById('pathItems');
+  pi.innerHTML = '';
+  usedFactors.forEach((f,idx) => {
+    if (!selectionLabels[f]) return;
+    const s=document.createElement('span'); s.className='path-item'; s.textContent=selectionLabels[f]; pi.appendChild(s);
+    const nf=usedFactors[idx+1];
+    if (nf && selectionLabels[nf]) { const a=document.createElement('span'); a.className='path-arrow'; a.textContent='→'; pi.appendChild(a); }
+  });
+  document.getElementById('summaryPath').classList.add('show');
+
+  // hide placeholder, all results
+  document.getElementById('resultPlaceholder').style.display='none';
+  ['P','Q','R','S'].forEach(c=>document.getElementById(`result-${c}`).classList.remove('show'));
+  document.getElementById('result-none').classList.remove('show');
+
+  // dot & label
+  const dot = document.getElementById('resultDot');
+  dot.className = 'result-dot ' + (conclusion ? (dotClass[conclusion]||'') : '');
+  document.getElementById('resultShellLabel').textContent = shellLabel[conclusion] || '无匹配';
+
+  if (conclusion) document.getElementById(`result-${conclusion}`).classList.add('show');
+  else document.getElementById('result-none').classList.add('show');
+
+  document.getElementById('headerProgress').textContent = '100%';
+  document.getElementById('progressText').textContent = '✓ 审核结论已生成';
+  for (let i=1;i<=6;i++) document.getElementById(`sd-${i}`).className='step-dot done';
+  document.getElementById('resetBtn').classList.add('show');
+}
+
+function resetAll() {
+  for (let i=1;i<=6;i++) { selections[i]=null; selectionLabels[i]=null; }
+  for (let i=1;i<=6;i++) {
+    const c=document.getElementById(`card-${i}`);
+    c.className = 'factor-card ' + (i===1?'active':'locked');
+    c.querySelectorAll('.option-btn').forEach(b=>b.classList.remove('selected'));
+  }
+  ['P','Q','R','S'].forEach(c=>document.getElementById(`result-${c}`).classList.remove('show'));
+  document.getElementById('result-none').classList.remove('show');
+  document.getElementById('summaryPath').classList.remove('show');
+  document.getElementById('resultPlaceholder').style.display='';
+  document.getElementById('resetBtn').classList.remove('show');
+  document.getElementById('resultDot').className='result-dot';
+  document.getElementById('resultShellLabel').textContent='等待输入';
+  document.getElementById('headerProgress').textContent='0%';
+  document.getElementById('progressText').textContent='请选择第 1 项影响因子';
+  for (let i=1;i<=6;i++) {
+    const d=document.getElementById(`sd-${i}`);
+    d.className='step-dot'; if(i===1) d.classList.add('active');
+  }
+}
+</script>
+</body>
+</html>
